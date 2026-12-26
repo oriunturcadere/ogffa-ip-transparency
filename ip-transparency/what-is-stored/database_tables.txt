@@ -1,0 +1,97 @@
+Every table in the databases of the server, taken from its source code.
+No column holds an IP address.
+
+"same_ip" in "links" is left over from an early version. New entries always
+have 0, and the server only looks at it to skip entries of that version. Other accounts
+of a player are found by the device ID.
+"above" in "network_samples" is a ping difference in milliseconds.
+
+duel_totals
+    uuid TEXT PRIMARY KEY, name TEXT NOT NULL, wins INTEGER NOT NULL DEFAULT 0, losses INTEGER NOT NULL DEFAULT 0
+
+duel_queue
+    id INTEGER PRIMARY KEY AUTOINCREMENT, player TEXT NOT NULL UNIQUE, kit TEXT NOT NULL
+
+duel_requests
+    sender TEXT NOT NULL, target TEXT NOT NULL, kit TEXT NOT NULL, created_ms INTEGER NOT NULL, PRIMARY KEY(sender, target)
+
+duels
+    id TEXT PRIMARY KEY, kit TEXT NOT NULL, first TEXT NOT NULL, second TEXT NOT NULL, state TEXT NOT NULL, server TEXT NOT NULL DEFAULT '', created_ms INTEGER NOT NULL
+
+ffa_sessions
+    uuid TEXT NOT NULL, match TEXT NOT NULL, map TEXT NOT NULL, code TEXT NOT NULL, kills INTEGER NOT NULL, deaths INTEGER NOT NULL, assists INTEGER NOT NULL, best_streak INTEGER NOT NULL, updated_ms INTEGER NOT NULL, PRIMARY KEY(uuid,match)
+
+devices
+    code TEXT NOT NULL, uuid TEXT NOT NULL, subject TEXT NOT NULL, name TEXT NOT NULL, details TEXT NOT NULL, first_ms INTEGER NOT NULL, last_ms INTEGER NOT NULL, PRIMARY KEY(code,uuid)
+
+player_data
+    uuid TEXT NOT NULL, field TEXT NOT NULL, value TEXT NOT NULL, first_ms INTEGER NOT NULL, last_ms INTEGER NOT NULL, PRIMARY KEY(uuid,field,value)
+
+links
+    a TEXT NOT NULL, b TEXT NOT NULL, same_ip INTEGER NOT NULL, same_device INTEGER NOT NULL, details TEXT NOT NULL, first_ms INTEGER NOT NULL, last_ms INTEGER NOT NULL, PRIMARY KEY(a,b)
+
+device_allowed
+    subject TEXT PRIMARY KEY
+
+network_samples
+    uuid TEXT NOT NULL, created_ms INTEGER NOT NULL, network REAL NOT NULL, game REAL NOT NULL, jitter REAL NOT NULL, above REAL
+
+punishments
+    id INTEGER PRIMARY KEY AUTOINCREMENT, subject TEXT NOT NULL, name TEXT NOT NULL, kind TEXT NOT NULL, reason TEXT NOT NULL, issuer TEXT NOT NULL, created_ms INTEGER NOT NULL, expires_ms INTEGER NOT NULL, uuid TEXT NOT NULL DEFAULT ''
+
+identities
+    subject TEXT PRIMARY KEY, uuid TEXT NOT NULL
+
+staff_logs_disabled
+    subject TEXT PRIMARY KEY
+
+actions
+    id INTEGER PRIMARY KEY AUTOINCREMENT, created_ms INTEGER NOT NULL, kind TEXT NOT NULL, message TEXT NOT NULL
+
+announcements
+    id INTEGER PRIMARY KEY AUTOINCREMENT, message TEXT NOT NULL, created_ms INTEGER NOT NULL
+
+player_progress
+    uuid TEXT PRIMARY KEY, name TEXT NOT NULL, experience INTEGER NOT NULL DEFAULT 0, ranked INTEGER
+
+recent_kills
+    id INTEGER PRIMARY KEY AUTOINCREMENT, killer TEXT NOT NULL, victim TEXT NOT NULL
+
+player_totals
+    uuid TEXT PRIMARY KEY, name TEXT NOT NULL, kills INTEGER NOT NULL DEFAULT 0, deaths INTEGER NOT NULL DEFAULT 0, assists INTEGER NOT NULL DEFAULT 0
+
+combat_events
+    event_id TEXT PRIMARY KEY, recorded_at INTEGER NOT NULL
+
+players
+    uuid TEXT PRIMARY KEY, data BLOB NOT NULL, saved_ms INTEGER NOT NULL
+
+social_players
+    uuid TEXT PRIMARY KEY, name TEXT NOT NULL, server TEXT NOT NULL DEFAULT '', seen_ms INTEGER NOT NULL
+
+friends
+    player TEXT NOT NULL, friend TEXT NOT NULL, since_ms INTEGER NOT NULL, PRIMARY KEY(player, friend)
+
+friend_requests
+    sender TEXT NOT NULL, target TEXT NOT NULL, created_ms INTEGER NOT NULL, PRIMARY KEY(sender, target)
+
+friend_name_requests
+    sender TEXT NOT NULL, name TEXT NOT NULL COLLATE NOCASE, created_ms INTEGER NOT NULL, PRIMARY KEY(sender, name)
+
+parties
+    id INTEGER PRIMARY KEY AUTOINCREMENT, leader TEXT NOT NULL
+
+party_members
+    player TEXT PRIMARY KEY, party INTEGER NOT NULL, admin INTEGER NOT NULL DEFAULT 0, chat INTEGER NOT NULL DEFAULT 1, joined_ms INTEGER NOT NULL, follow TEXT NOT NULL DEFAULT '', follow_ms INTEGER NOT NULL DEFAULT 0
+
+party_invitations
+    sender TEXT NOT NULL, target TEXT NOT NULL, party INTEGER NOT NULL, leader TEXT NOT NULL, created_ms INTEGER NOT NULL, PRIMARY KEY(sender, target)
+
+mail
+    id INTEGER PRIMARY KEY AUTOINCREMENT, recipient TEXT NOT NULL, message TEXT NOT NULL DEFAULT '', follow TEXT NOT NULL DEFAULT '', created_ms INTEGER NOT NULL
+
+map_queue
+    id INTEGER PRIMARY KEY AUTOINCREMENT, player TEXT NOT NULL UNIQUE, code TEXT NOT NULL, party INTEGER NOT NULL DEFAULT 0, shown_ms INTEGER NOT NULL
+
+map_limits
+    code TEXT PRIMARY KEY, players INTEGER NOT NULL, created_ms INTEGER NOT NULL
